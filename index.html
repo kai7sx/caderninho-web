@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Caderninho</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caderninho">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E4F46">
+<script>try{var t=localStorage.getItem('caderninho:theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 108 108" width="132" height="132">
+    <path fill="#6EE0C4" d="M54,26m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"/>
+    <path fill="#0E4F46" d="M54,26m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"/>
+    <path fill="#EAF6F2" d="M31,38h46a5,5 0,0 1,5 5v26a14,14 0,0 1,-14 14H40a14,14 0,0 1,-14 -14V43a5,5 0,0 1,5 -5z"/>
+    <path fill="none" stroke="#0E4F46" stroke-width="2.5" stroke-linecap="round" d="M36,50h36"/>
+    <path fill="#0E4F46" d="M64,62h18v10H64a5,5 0,0 1,-5 -5v0a5,5 0,0 1,5 -5z"/>
+    <path fill="#6EE0C4" d="M66,67m-2.4,0a2.4,2.4 0,1 1,4.8 0a2.4,2.4 0,1 1,-4.8 0"/>
+  </svg>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <button class="icon-btn" id="back" type="button" aria-label="Voltar" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="ttl"><h1 id="h1">Caderninho</h1><p id="today"></p></div>
+    </div>
+    <p id="warn" hidden>Este navegador não deixa salvar aqui. As anotações somem ao fechar a página. Use Exportar backup para guardá-las.</p>
+  </header>
+
+  <!-- INÍCIO -->
+  <main class="view" id="v-inicio">
+    <section class="hero" aria-live="polite">
+      <p class="lbl">Você deve</p>
+      <p class="big" id="total">R$ 0,00</p>
+      <p class="sub" id="sub">Tudo em dia</p>
+      <div class="track"><i id="fill"></i></div>
+      <div class="foot">
+        <div>A receber<b id="recv">R$ 0,00</b></div>
+        <div><span id="paidLbl">Pago neste mês</span><b id="paid">R$ 0,00</b></div>
+      </div>
+    </section>
+    <button type="button" class="monthcard" id="openGas">
+      <span class="mc-top"><b id="gasTitle">Gastos do mês</b><span class="mc-link">Anotar ›</span></span>
+      <span class="gas-total" id="gasTotal">R$ 0,00</span>
+    </button>
+    <section id="secAttn"><h2>Vencidos e próximos 7 dias</h2><div class="list" id="listAttn"></div><div class="allgood" id="noAttn"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><b>Tudo em dia</b><span>Nada vencendo nos próximos 7 dias.</span></div></section>
+    <button type="button" class="monthcard" id="openFin">
+      <span class="mc-top"><b id="mcTitle">Este mês</b><span class="mc-link">Ver finanças ›</span></span>
+      <span class="mc-row">
+        <span><small>Recebido</small><b id="mcRec" class="pos">R$ 0,00</b></span>
+        <span><small>Pago</small><b id="mcPago">R$ 0,00</b></span>
+        <span><small>Saldo</small><b id="mcSaldo">R$ 0,00</b></span>
+      </span>
+    </button>
+    <section id="secPeopleHome" hidden><h2>Pessoas</h2><div class="list" id="listPeopleHome"></div>
+      <button type="button" class="linkbtn" id="allPeople">Ver todas as pessoas</button></section>
+  </main>
+
+  <!-- GASTOS -->
+  <main class="view" id="v-gas" hidden>
+    <div class="monthnav">
+      <button type="button" class="icon-btn" id="gPrev" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="gLabel"></b>
+      <button type="button" class="icon-btn" id="gNext" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <section class="stats gas-stats"><div><small>Total gasto</small><b id="gTotal"></b></div><div><small>Anotações</small><b id="gCount"></b></div></section>
+    <button type="button" class="btn primary wide" id="gasAdd">+ Anotar gasto</button>
+    <section><div class="list" id="listGas"></div><p class="none" id="noGas">Nenhum gasto neste mês.</p></section>
+  </main>
+
+  <!-- FINANÇAS -->
+  <main class="view" id="v-fin" hidden>
+    <div class="monthnav">
+      <button type="button" class="icon-btn" id="mPrev" aria-label="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="mLabel"></b>
+      <button type="button" class="icon-btn" id="mNext" aria-label="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <section class="stats">
+      <div><small>Recebido</small><b id="fRec" class="pos"></b></div>
+      <div><small>Pago</small><b id="fPago"></b></div>
+      <div><small>Saldo</small><b id="fSaldo"></b></div>
+    </section>
+    <section class="panel"><h2>Entradas e saídas</h2><div id="chart" class="chart"></div>
+      <p class="legendline"><span><i class="lg-rec"></i>Recebido</span><span><i class="lg-pago"></i>Pago</span></p></section>
+    <section><h2>Histórico mensal</h2><div class="list" id="listHist"></div></section>
+    <section><h2 id="hMov"></h2><div class="list" id="listMov"></div><p class="none" id="noMov">Nenhuma movimentação neste mês.</p></section>
+    <section id="secUndated" hidden><h2>Sem data</h2><div class="list" id="listUndated"></div>
+      <p class="hint">São pagamentos parciais registrados antes do histórico existir. Toque em um para informar a data e ele entra nos meses.</p></section>
+  </main>
+
+  <!-- CADERNINHO -->
+  <main class="view" id="v-cad" hidden>
+    <input class="search" id="q" type="search" placeholder="Buscar anotações" aria-label="Buscar anotações" hidden>
+    <div class="chips" id="catChips" hidden></div>
+    <div class="empty" id="empty" hidden>
+      <h3>Seu caderno está vazio</h3>
+      <p>Anote uma dívida, algo que devem a você ou um lembrete na barra aqui embaixo.</p>
+      <div class="legend"><span class="k-devo">Eu devo</span><span class="k-receber">Me devem</span><span class="k-nota">Nota</span></div>
+    </div>
+    <p class="none" id="none" hidden></p>
+    <section id="secDevo" hidden><h2 id="hDevo"></h2><div class="list" id="listDevo"></div></section>
+    <section id="secRec" hidden><h2 id="hRec"></h2><div class="list" id="listRec"></div></section>
+    <section id="secNotes" hidden><h2 id="hNotes"></h2><div class="list" id="listNotes"></div></section>
+    <details id="secPaid" hidden><summary id="hPaid"></summary><div class="list" id="listPaid"></div></details>
+  </main>
+
+  <!-- PESSOAS -->
+  <main class="view" id="v-pes" hidden>
+    <div class="empty" id="emptyPes" hidden>
+      <h3>Ninguém por aqui ainda</h3>
+      <p>Ao anotar uma dívida, preencha o campo “Pessoa”. Aqui você vê, por pessoa, quanto você deve e quanto te devem, e ainda cobra com um toque.</p>
+    </div>
+    <div class="list" id="listPes"></div>
+    <p class="hint" id="noPersonHint" hidden></p>
+  </main>
+  <main class="view" id="v-pessoa" hidden>
+    <section class="hero goalhero">
+      <p class="lbl" id="pLbl"></p>
+      <p class="big" id="pBig"></p>
+      <p class="sub" id="pSub"></p>
+      <div class="foot"><div>Me deve<b id="pRec"></b></div><div>Eu devo<b id="pDevo"></b></div></div>
+    </section>
+    <div class="actions">
+      <button type="button" class="btn primary" id="pCharge">Cobrar</button>
+      <button type="button" class="btn" id="pSettle">Quitar tudo</button>
+      <button type="button" class="btn" id="pRename">Renomear</button>
+    </div>
+    <section id="pSecOpen"><h2>Em aberto</h2><div class="list" id="listPOpen"></div><p class="none" id="pNoOpen">Nada em aberto com esta pessoa.</p></section>
+    <details id="pSecDone" hidden><summary id="pHDone"></summary><div class="list" id="listPDone"></div></details>
+  </main>
+
+  <!-- FERRAMENTAS -->
+  <main class="view" id="v-ferr" hidden>
+    <section>
+      <h2>Ferramentas</h2>
+      <div class="list">
+        <button type="button" class="tool" id="toolCalc">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span>
+          <span class="tt"><b>Calculadora</b><small>Com histórico e porcentagem</small></span>
+        </button>
+        <button type="button" class="tool" id="toolReport" hidden>
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg></span>
+          <span class="tt"><b>Relatório em PDF</b><small>Escolha o período e salve em Downloads</small></span>
+        </button>
+        <button type="button" class="tool" id="toolCats">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/></svg></span>
+          <span class="tt"><b>Categorias</b><small>Nome, cor e ícone das suas categorias</small></span>
+        </button>
+      </div>
+    </section>
+    <section>
+      <h2>Aparência</h2>
+      <div class="list">
+        <button type="button" class="tool" id="toolTheme">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></span>
+          <span class="tt"><b>Tema</b><small id="themeLbl">Automático</small></span>
+        </button>
+      </div>
+    </section>
+    <section>
+      <h2>Ajuda</h2>
+      <div class="list">
+        <button type="button" class="tool" id="toolTour">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></svg></span>
+          <span class="tt"><b>Como usar</b><small>Um passo a passo rápido do app</small></span>
+        </button>
+        <button type="button" class="tool" id="toolSec" hidden>
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg></span>
+          <span class="tt"><b>Bloqueio do app</b><small id="secState">Senha e impressão digital</small></span>
+        </button>
+      </div>
+    </section>
+    <section>
+      <h2>Dados</h2>
+      <div class="list">
+        <button type="button" class="tool" id="exportBtn">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+          <span class="tt"><b>Exportar backup</b><small>Salva tudo, com anexos, em um arquivo em Downloads</small></span>
+        </button>
+        <button type="button" class="tool" id="importBtn">
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+          <span class="tt"><b>Importar backup</b><small>Aceita backups antigos e novos</small></span>
+        </button>
+        <label class="tool" id="autoBkRow" hidden>
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5M12 8v4l3 2"/></svg></span>
+          <span class="tt"><b>Backup automático</b><small id="autoBkSub">Toda semana, ao abrir o app, salva um arquivo novo em Downloads</small></span>
+          <span class="switch"><input type="checkbox" id="autoBk" aria-label="Backup automático"><span></span></span>
+        </label>
+        <label class="tool" id="remRow" hidden>
+          <span class="ti"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 1112 0v6l2 2H4zM10 21h4"/></svg></span>
+          <span class="tt"><b>Lembretes de vencimento</b><small id="remSub">Avisa às 9h no dia do vencimento e na véspera</small></span>
+          <span class="switch"><input type="checkbox" id="remOn" aria-label="Lembretes de vencimento"><span></span></span>
+        </label>
+      </div>
+      <p class="hint">Suas anotações ficam salvas só neste aparelho. Exporte um backup de vez em quando.</p>
+    </section>
+  </main>
+  <main class="view" id="v-cats" hidden>
+    <div class="list" id="listCats"></div>
+    <p class="hint">Excluir uma categoria não apaga as anotações dela.</p>
+  </main>
+</div>
+
+<nav class="nav" id="nav" aria-label="Áreas do app">
+  <button type="button" data-tab="inicio" aria-current="page">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><span>Início</span>
+  </button>
+  <button type="button" data-tab="cad">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM10 8h5M10 12h5M10 16h3"/></svg><span>Caderninho</span>
+  </button>
+  <button type="button" data-tab="pes">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.1.7 3.5 2.6 3.5 5.6"/></svg><span>Pessoas</span>
+  </button>
+  <button type="button" data-tab="ferr">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6a4 4 0 005 5l-8 8a2.5 2.5 0 01-4-4l8-8a4 4 0 00-1-1z"/></svg><span>Ferramentas</span>
+  </button>
+</nav>
+
+<input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="attFile" accept="image/*" multiple hidden>
+<div class="scrim" id="scrim" hidden></div>
+
+<form class="sheet" id="sheet" autocomplete="off" hidden>
+  <div class="sheet-in">
+    <div class="more" id="more" hidden>
+      <div class="kinds" id="kinds" role="radiogroup" aria-label="Tipo de anotação">
+        <label class="chip" data-k="devo"><input type="radio" name="kind" value="devo"><span>Eu devo</span></label>
+        <label class="chip" data-k="receber"><input type="radio" name="kind" value="receber"><span>Me devem</span></label>
+        <label class="chip" data-k="nota"><input type="radio" name="kind" value="nota"><span>Nota</span></label>
+      </div>
+      <div class="sugs" id="sugs" hidden></div>
+      <label class="fld" id="personWrap">O que é?
+        <input id="what" type="text" maxlength="120" placeholder="Ex.: Empréstimo, Aluguel, Almoço" autocomplete="off">
+      </label>
+      <div class="row2" id="moneyRow">
+        <label class="fld" id="amountWrap"><span id="amountLbl">Valor</span>
+          <span class="pre"><b>R$</b><input id="amount" type="text" inputmode="decimal" placeholder="0,00"><button type="button" class="calcbtn" data-calc="amount" aria-label="Abrir calculadora"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></button></span>
+        </label>
+        <label class="fld" id="paidWrap"><span id="paidName">Já paguei</span>
+          <span class="pre"><b>R$</b><input id="paidIn" type="text" inputmode="decimal" placeholder="0,00"><button type="button" class="calcbtn" data-calc="paidIn" aria-label="Abrir calculadora"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></button></span>
+        </label>
+      </div>
+      <div class="row2" id="rowB">
+        <label class="fld" id="dueWrap"><span id="dueLbl">Vencimento</span>
+          <input id="due" type="date">
+        </label>
+        <label class="fld" id="dateWrap">Data
+          <input id="dateIn" type="date">
+        </label>
+        <label class="fld" id="catWrap">Categoria
+          <select id="catSel"></select>
+        </label>
+      </div>
+      <div id="instWrap">
+        <label class="fld">Parcelas
+          <input id="inst" type="number" min="1" max="60" value="1" inputmode="numeric">
+        </label>
+        <p class="hint" id="instHint" hidden></p>
+      </div>
+      <label class="fld" id="detailWrap"><span id="detailLbl">Detalhes</span>
+        <textarea id="detail" rows="2" maxlength="1000" placeholder="Opcional"></textarea>
+      </label>
+      <div id="attWrap">
+        <p class="plabel">Anexos</p>
+        <div class="thumbs" id="attGrid"></div>
+        <button type="button" class="btn small" id="attAdd">Adicionar imagem</button>
+      </div>
+      <div id="catPick">
+        <p class="plabel">Cor</p>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Cor da categoria"></div>
+        <p class="plabel">Ícone</p>
+        <div class="icons" id="iconGrid" role="radiogroup" aria-label="Ícone da categoria"></div>
+      </div>
+      <button type="button" class="del" id="del" hidden>Excluir</button>
+    </div>
+    <div class="composer">
+      <input id="title" type="text" maxlength="120" placeholder="Anotar dívida ou nota…" aria-label="Título">
+      <button class="send" type="submit" aria-label="Salvar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- Calculadora -->
+<div class="modal" id="mCalc" hidden>
+  <div class="mhead"><h2>Calculadora</h2><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mbody">
+    <div class="calcdisp"><small id="calcExpr">&nbsp;</small><output id="calcOut">0</output></div>
+    <div class="keys" id="calcKeys"></div>
+    <div class="actions"><button type="button" class="btn" id="calcCopy">Copiar resultado</button><button type="button" class="btn primary" id="calcUse" hidden>Usar no campo</button></div>
+    <h2>Histórico</h2>
+    <div class="list" id="calcHist"></div>
+    <p class="none" id="calcNone">Nenhum cálculo ainda.</p>
+    <button type="button" class="del" id="calcClear" hidden>Limpar histórico</button>
+  </div>
+</div>
+
+<!-- Relatório PDF -->
+<div class="modal" id="mReport" hidden>
+  <div class="mhead"><h2>Relatório em PDF</h2><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mbody">
+    <p class="hint">O relatório traz o resumo financeiro, dívidas pendentes e quitadas, valores recebidos, pagamentos, histórico mensal e saldo por pessoa.</p>
+    <div class="chips" id="repPresets"></div>
+    <div class="row2">
+      <label class="fld">De<select id="repFrom"></select></label>
+      <label class="fld">Até<select id="repTo"></select></label>
+    </div>
+    <button type="button" class="btn primary wide" id="repGo">Gerar PDF</button>
+    <p class="hint" id="repNote" hidden>A geração de PDF só funciona no aplicativo instalado.</p>
+  </div>
+</div>
+
+<!-- Tutorial -->
+<div class="modal" id="mTour" hidden>
+  <div class="tour">
+    <div class="tour-art" id="tourArt"></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <ul id="tourList"></ul>
+    <div class="dots" id="tourDots"></div>
+    <div class="tour-actions">
+      <button type="button" class="btn" id="tourSkip">Pular</button>
+      <button type="button" class="btn primary" id="tourNext">Próximo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Segurança -->
+<div class="modal" id="mSec" hidden>
+  <div class="mhead"><h2>Bloqueio do app</h2><button class="icon-btn" type="button" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mbody" id="secBody"></div>
+</div>
+
+<!-- Visualizador de imagem -->
+<div class="viewer" id="mImg" hidden>
+  <div class="vtop"><button type="button" class="btn small" id="imgClose">Fechar</button><button type="button" class="btn small danger" id="imgDel">Excluir anexo</button></div>
+  <img id="imgBig" alt="Anexo">
+</div>
+
+<!-- Diálogo -->
+<div class="dlgwrap" id="dlg" hidden>
+  <form class="dlgbox" id="dlgForm">
+    <h3 id="dlgT"></h3>
+    <p id="dlgP"></p>
+    <div class="codebox" id="dlgCode" hidden></div>
+    <div id="dlgFields"></div>
+    <p class="err" id="dlgErr" hidden></p>
+    <div class="dlgBtns">
+      <button type="button" id="dlgCopy" class="ghost" hidden>Copiar</button>
+      <button type="button" id="dlgCancel" class="ghost">Cancelar</button>
+      <button type="submit" id="dlgOk" class="primary">OK</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="forms.js"></script>
+<script src="tools.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body>
+</html>
